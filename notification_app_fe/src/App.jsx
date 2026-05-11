@@ -1,12 +1,29 @@
-  import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
+
+import {
+  Container,
+  Typography,
+  Card,
+  CardContent,
+  Grid,
+  Button,
+  MenuItem,
+  Select,
+} from "@mui/material";
 
 function App() {
 
   const [notifications, setNotifications] =
     useState([]);
 
-  const TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJNYXBDbGFpbXMiOnsiYXVkIjoiaHR0cDovLzIwLjI0NC41Ni4xNDQvZXZhbHVhdGlvbi1zZXJ2aWNlIiwiZW1haWwiOiJlMjNjc2V1MjMxN0BiZW5uZXR0LmVkdS5pbiIsImV4cCI6MTc3ODQ4MTc1OCwiaWF0IjoxNzc4NDgwODU4LCJpc3MiOiJBZmZvcmQgTWVkaWNhbCBUZWNobm9sb2dpZXMgUHJpdmF0ZSBMaW1pdGVkIiwianRpIjoiYmIxNzk2ZWQtMzUxMS00YzdjLWIyOTctZjkyMmI2NGMxN2NlIiwibG9jYWxlIjoiZW4tSU4iLCJuYW1lIjoidGFudmkgbGVrc2htaSBybSIsInN1YiI6IjBhYzVjOTRjLWIwNmQtNGIwNi1iNTUyLTljM2RjNjQ5ZGI5OSJ9LCJlbWFpbCI6ImUyM2NzZXUyMzE3QGJlbm5ldHQuZWR1LmluIiwibmFtZSI6InRhbnZpIGxla3NobWkgcm0iLCJyb2xsTm8iOiJlMjNjc2V1MjMxNyIsImFjY2Vzc0NvZGUiOiJUZkR4Z3IiLCJjbGllbnRJRCI6IjBhYzVjOTRjLWIwNmQtNGIwNi1iNTUyLTljM2RjNjQ5ZGI5OSIsImNsaWVudFNlY3JldCI6IlZSWWdFRWRjUkJZeXF5cVIifQ.uFUUdASQGWoPJA8H0umjd9m4rVe3CDhelNDYb4plPQo";
+  const [filter, setFilter] =
+    useState("All");
+
+  const [limit, setLimit] =
+    useState(10);
+
+  const TOKEN = import.meta.env.VITE_TOKEN;
   const priorityWeight = {
     Placement: 3,
     Result: 2,
@@ -43,11 +60,8 @@ function App() {
         const weightB =
           priorityWeight[b.Type] || 0;
 
-        const weightDifference =
-          weightB - weightA;
-
-        if (weightDifference !== 0) {
-          return weightDifference;
+        if (weightB !== weightA) {
+          return weightB - weightA;
         }
 
         return (
@@ -56,9 +70,7 @@ function App() {
         );
       });
 
-      setNotifications(
-        allNotifications.slice(0, 10)
-      );
+      setNotifications(allNotifications);
 
     } catch (err) {
 
@@ -67,46 +79,157 @@ function App() {
     }
   };
 
+  const filteredNotifications =
+    notifications.filter((notification) => {
+
+      if (filter === "All") {
+        return true;
+      }
+
+      return notification.Type === filter;
+    });
+
+  const topNotifications =
+    filteredNotifications.slice(0, limit);
+
   return (
 
-    <div
-      style={{
-        padding: "20px",
-        fontFamily: "Arial",
-      }}
+    <Container
+      maxWidth="md"
+      style={{ marginTop: "30px" }}
     >
 
-      <h1>Top Notifications</h1>
+      <Typography
+        variant="h3"
+        align="center"
+        gutterBottom
+      >
+        Priority Notifications
+      </Typography>
 
-      {notifications.map((notification, index) => (
+      <Grid
+        container
+        spacing={2}
+        style={{ marginBottom: "20px" }}
+      >
 
-        <div
-          key={notification.ID || index}
-          style={{
-            border: "1px solid gray",
-            padding: "10px",
-            marginBottom: "10px",
-            borderRadius: "8px",
-          }}
-        >
+        <Grid item xs={6}>
 
-          <h3>
-            {notification.Type}
-          </h3>
+          <Select
+            fullWidth
+            value={filter}
+            onChange={(e) =>
+              setFilter(e.target.value)
+            }
+          >
 
-          <p>
-            {notification.Message}
-          </p>
+            <MenuItem value="All">
+              All
+            </MenuItem>
 
-          <small>
-            {notification.Timestamp}
-          </small>
+            <MenuItem value="Placement">
+              Placement
+            </MenuItem>
 
-        </div>
+            <MenuItem value="Result">
+              Result
+            </MenuItem>
 
-      ))}
+            <MenuItem value="Event">
+              Event
+            </MenuItem>
 
-    </div>
+          </Select>
+
+        </Grid>
+
+        <Grid item xs={6}>
+
+          <Select
+            fullWidth
+            value={limit}
+            onChange={(e) =>
+              setLimit(e.target.value)
+            }
+          >
+
+            <MenuItem value={5}>
+              Top 5
+            </MenuItem>
+
+            <MenuItem value={10}>
+              Top 10
+            </MenuItem>
+
+            <MenuItem value={15}>
+              Top 15
+            </MenuItem>
+
+          </Select>
+
+        </Grid>
+
+      </Grid>
+
+      <Grid container spacing={3}>
+
+        {topNotifications.map(
+          (notification, index) => (
+
+            <Grid
+              item
+              xs={12}
+              key={notification.ID || index}
+            >
+
+              <Card
+                sx={{
+                  borderLeft:
+                    notification.Type ===
+                    "Placement"
+                      ? "8px solid green"
+                      : notification.Type ===
+                        "Result"
+                      ? "8px solid blue"
+                      : "8px solid orange",
+
+                  opacity:
+                    index < 3 ? 1 : 0.7,
+                }}
+              >
+
+                <CardContent>
+
+                  <Typography variant="h5">
+                    {notification.Type}
+                  </Typography>
+
+                  <Typography
+                    variant="body1"
+                    sx={{ marginTop: 1 }}
+                  >
+                    {notification.Message}
+                  </Typography>
+
+                  <Typography
+                    variant="caption"
+                  >
+                    {notification.Timestamp}
+                  </Typography>
+
+                </CardContent>
+
+              </Card>
+
+            </Grid>
+
+          )
+        )}
+
+      </Grid>
+
+    </Container>
+
   );
 }
 

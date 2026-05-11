@@ -1,16 +1,107 @@
-# React + Vite
+# Priority Notification Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive React frontend application built for managing and prioritizing notifications using the provided API.
 
-Currently, two official plugins are available:
+The application fetches notifications, sorts them based on priority and recency, and displays them in a clean responsive interface.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+# Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Fetch notifications from API
+- Priority-based notification sorting
+- Filter notifications by type
+- Top 5 / Top 10 / Top 15 notifications
+- Responsive frontend design
+- Material UI based interface
+- Mobile and desktop responsive layout
+- Runs on localhost:3000
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+# Priority Logic
+
+Notifications are prioritized in the following order:
+
+1. Placement
+2. Result
+3. Event
+
+Priority weights used:
+
+```js
+{
+  Placement: 3,
+  Result: 2,
+  Event: 1
+}
+```
+
+Notifications are sorted:
+1. By priority weight
+2. By latest timestamp
+
+---
+
+# Technologies Used
+
+- React.js
+- Vite
+- Material UI
+- Axios
+
+---
+
+# Installation
+
+Clone the repository:
+
+```bash
+git clone <repo-link>
+```
+
+Navigate to frontend folder:
+
+```bash
+cd notification_app_fe
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run the project:
+
+```bash
+npm run dev
+```
+
+Open in browser:
+
+```txt
+http://localhost:3000
+```
+
+---
+
+---
+
+
+# Project Structure
+
+```txt
+logging_middleware/
+notification_app_fe/
+notification_app_be/
+notification_system_design.md
+screenshots/
+```
+
+---
+
+# Author
+
+Tanvi Lekshmi RM  
+E23CSEU2317
